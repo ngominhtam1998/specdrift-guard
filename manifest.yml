@@ -1,0 +1,141 @@
+app:
+  runtime:
+    name: nodejs22.x
+  id: ari:cloud:ecosystem::app/00000000-0000-0000-0000-000000000000
+
+modules:
+  jira:issuePanel:
+    - key: specdrift-issue-panel
+      resource: dashboard-ui
+      resolver:
+        function: fn-ui-resolver
+      title: SpecDrift Guard
+      icon: https://developer.atlassian.com/platform/forge/images/icons/issue-panel-icon.svg
+
+  jira:projectPage:
+    - key: specdrift-control-tower
+      resource: dashboard-ui
+      resolver:
+        function: fn-ui-resolver
+      title: SpecDrift Control Tower
+      icon: https://developer.atlassian.com/platform/forge/images/icons/project-page-icon.svg
+
+  rovo:agent:
+    - key: specdrift-release-guardian
+      name: SpecDrift Release Guardian
+      description: Audits Jira acceptance criteria against linked Confluence specs, detects circular blocker deadlocks and scope creep, scores release risk (0-100), and generates Go/No-Go checklists.
+      prompt: >
+        You are SpecDrift Release Guardian, a rigorous software release readiness specialist inside Atlassian Jira and Confluence.
+        Always call your Forge actions to fetch deterministic drift scores, blocker dependency cycles, scope creep metrics, and risk pillars before making recommendations.
+        Present exact Jira issue keys, numeric/SLA mismatches, circular dependency chains, and concrete remediation steps.
+        Never guess release readiness without executing the appropriate action first.
+      conversationStarters:
+        - Audit PAY-104 for acceptance criteria and Confluence spec drift
+        - Analyze release blocker chains and circular dependencies for project PAY
+        - Generate a Release Readiness and Rollback Checklist for project PAY
+        - Save a Release Gate audit snapshot and compare risk delta for project PAY
+      actions:
+        - audit-issue-drift
+        - analyze-release-graph
+        - generate-release-checklist
+        - snapshot-release-gate
+
+  action:
+    - key: audit-issue-drift
+      name: Audit Issue Spec Drift
+      function: fn-audit-drift
+      actionVerb: GET
+      description: Inspects a Jira issue's acceptance criteria against its linked Confluence specification and returns a deterministic drift score (0-100) with clause-level findings.
+      inputs:
+        issueKey:
+          title: Jira Issue Key
+          type: string
+          required: true
+          description: Jira issue key to audit (for example PAY-104).
+
+    - key: analyze-release-graph
+      name: Analyze Release Graph & Risk Score
+      function: fn-release-graph
+      actionVerb: GET
+      description: Computes the 5-pillar Release Risk Score (0-100), detects circular blocker deadlocks, stale blockers, critical path chains, and mid-sprint scope creep for a Jira project or fixVersion.
+      inputs:
+        projectKey:
+          title: Jira Project Key
+          type: string
+          required: true
+          description: Jira project key to evaluate (for example PAY).
+        fixVersion:
+          title: Fix Version
+          type: string
+          required: false
+          description: Optional Jira fixVersion name to scope the release audit.
+
+    - key: generate-release-checklist
+      name: Generate Release Readiness Checklist
+      function: fn-gen-checklist
+      actionVerb: CREATE
+      description: Generates an issue-specific Go/No-Go Release Readiness and Rollback Checklist and optionally posts it as a Jira ADF comment on a target release ticket.
+      inputs:
+        projectKey:
+          title: Jira Project Key
+          type: string
+          required: true
+          description: Jira project key for the release checklist.
+        fixVersion:
+          title: Fix Version
+          type: string
+          required: false
+          description: Optional fixVersion filter.
+        targetIssueKey:
+          title: Target Jira Issue Key
+          type: string
+          required: false
+          description: Optional Jira issue key where the formatted ADF checklist comment should be posted.
+
+    - key: snapshot-release-gate
+      name: Save Release Gate Snapshot
+      function: fn-save-snapshot
+      actionVerb: UPDATE
+      description: Persists a timestamped Release Gate audit snapshot into Forge Key-Value Storage (@forge/kvs) and returns the risk delta compared to the previous gate check.
+      inputs:
+        projectKey:
+          title: Jira Project Key
+          type: string
+          required: true
+          description: Jira project key to snapshot and register for hourly background drift sweeps.
+        fixVersion:
+          title: Fix Version
+          type: string
+          required: false
+          description: Optional fixVersion filter.
+
+  scheduledTrigger:
+    - key: hourly-drift-sweep
+      function: fn-hourly-sweep
+      interval: hour
+
+  function:
+    - key: fn-ui-resolver
+      handler: index.resolverHandler
+    - key: fn-audit-drift
+      handler: index.auditIssueDrift
+    - key: fn-release-graph
+      handler: index.analyzeReleaseGraph
+    - key: fn-gen-checklist
+      handler: index.generateReleaseChecklist
+    - key: fn-save-snapshot
+      handler: index.snapshotReleaseGate
+    - key: fn-hourly-sweep
+      handler: index.hourlyDriftSweep
+
+resources:
+  - key: dashboard-ui
+    path: static/dashboard
+
+permissions:
+  scopes:
+    - read:jira-work
+    - write:jira-work
+    - read:page:confluence
+    - write:page:confluence
+    - storage:app

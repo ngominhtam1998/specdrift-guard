@@ -1,0 +1,25 @@
+{
+  "name": "specdrift-guard",
+  "version": "1.0.0",
+  "description": "SpecDrift Guard — Atlassian Forge Release Readiness, Spec Drift Detection, Blocker Critical-Path Analyzer & Rovo Release Guardian for Codegeist 2026",
+  "type": "module",
+  "private": true,
+  "license": "MIT",
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "scripts": {
+    "build:ui": "node scripts/build-ui.mjs",
+    "validate:manifest": "node scripts/validate-manifest.mjs",
+    "test": "node --test tests/*.test.mjs",
+    "verify": "npm run build:ui && npm run validate:manifest && npm test"
+  },
+  "dependencies": {
+    "@forge/api": "^8.5.1",
+    "@forge/kvs": "^2.1.3",
+    "@forge/resolver": "^2.0.2"
+  },
+  "devDependencies": {
+    "@forge/manifest": "^13.9.1"
+  }
+}

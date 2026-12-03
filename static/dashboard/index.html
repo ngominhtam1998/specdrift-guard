@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>SpecDrift Guard — Atlassian Forge Release Readiness &amp; Rovo Guardian</title>
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 28 28" width="28" height="28" fill="none">
+            <rect width="28" height="28" rx="7" fill="#0C66E4" />
+            <path d="M8 14.5L12.2 18.7L20.2 9.8" stroke="#FFFFFF" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" />
+            <circle cx="20.5" cy="19.5" r="3.2" fill="#38BDF8" />
+          </svg>
+        </div>
+        <div>
+          <div class="brand-title">SpecDrift Guard</div>
+          <div class="brand-subtitle">Atlassian Forge &bull; Jira + Confluence + Rovo Release Guardian</div>
+        </div>
+      </div>
+
+      <nav class="view-tabs" role="tablist" aria-label="Forge Module Views">
+        <button class="tab-btn is-active" data-view="control-tower" role="tab" aria-selected="true">
+          Control Tower <span class="tab-tag">jira:projectPage</span>
+        </button>
+        <button class="tab-btn" data-view="issue-panel" role="tab" aria-selected="false">
+          Issue Panel <span class="tab-tag">jira:issuePanel</span>
+        </button>
+        <button class="tab-btn" data-view="rovo-agent" role="tab" aria-selected="false">
+          Rovo Guardian <span class="tab-tag">rovo:agent</span>
+        </button>
+      </nav>
+
+      <div class="topbar-controls">
+        <label class="sr-only" for="scenarioSelect">Release Scenario</label>
+        <select id="scenarioSelect" class="select-input" aria-label="Select release scenario"></select>
+        <span id="runtimeBadge" class="runtime-badge">Engine Sandbox</span>
+      </div>
+    </header>
+
+    <main id="appMain" class="main-content" aria-live="polite"></main>
+
+    <div id="toastBanner" class="toast" role="status" aria-live="polite" hidden></div>
+  </div>
+
+  <script type="module" src="./app.js"></script>
+</body>
+</html>

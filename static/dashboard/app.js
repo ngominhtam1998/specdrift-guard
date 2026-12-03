@@ -157,7 +157,7 @@ function renderDependencyGraphSvg(graph) {
   // Deterministic 2-row grid layout sized to 680x252 viewBox
   const width = 680;
   const height = 252;
-  const cols = Math.min(3, Math.max(1, Math.ceil(nodes.length / 2)));
+  const cols = nodes.length <= 3 ? Math.max(1, nodes.length) : Math.min(3, Math.max(1, Math.ceil(nodes.length / 2)));
   const positions = new Map();
 
   nodes.forEach((node, idx) => {
